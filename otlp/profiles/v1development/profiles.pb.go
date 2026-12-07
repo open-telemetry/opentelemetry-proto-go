@@ -257,7 +257,7 @@ type ProfilesData struct {
 	// Other resource groupings are possible as well and clarified via
 	// Resource.attributes and semantic conventions.
 	// Tools that visualize profiles SHOULD prefer displaying
-	// resources_profiles[0].scope_profiles[0].profiles[0] by default.
+	// resource_profiles[0].scope_profiles[0].profiles[0] by default.
 	//
 	// [Since v1.4.0]
 	ResourceProfiles []*ResourceProfiles `protobuf:"bytes,1,rep,name=resource_profiles,json=resourceProfiles,proto3" json:"resource_profiles,omitempty"`
@@ -499,7 +499,7 @@ type Profile struct {
 	//
 	// [Since v1.9.0]
 	Samples []*Sample `protobuf:"bytes,2,rep,name=samples,proto3" json:"samples,omitempty"`
-	// Time of collection (UTC) as nanoseconds since the UNIX epoch.
+	// Start time of the profile, in nanoseconds since the UNIX epoch (UTC).
 	//
 	// [Since v1.4.0]
 	TimeUnixNano uint64 `protobuf:"fixed64,3,opt,name=time_unix_nano,json=timeUnixNano,proto3" json:"time_unix_nano,omitempty"`
@@ -1042,8 +1042,8 @@ func (x *Mapping) GetAttributeIndices() []int32 {
 // A Stack represents a stack trace as a list of locations (leaf first).
 // For example, the stack trace resulting from the call stack
 // main -> foo -> bar would be encoded into the location_indices list
-// [2, 1, 0] which references the locations in location_table as:
-// [Location{"main"}, Location{"foo"}, Location{"bar"}].
+// [3, 2, 1] which references the locations in location_table as:
+// [Location{}, Location{"main"}, Location{"foo"}, Location{"bar"}].
 //
 // Status: [Alpha]
 //

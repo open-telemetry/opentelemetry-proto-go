@@ -3,7 +3,7 @@ module go.opentelemetry.io/proto/otlp/processcontext/v1development
 go 1.26.0
 
 require (
-	go.opentelemetry.io/proto/otlp v1.11.1
+	go.opentelemetry.io/proto/otlp v1.12.0
 	google.golang.org/protobuf v1.36.12
 )
 
