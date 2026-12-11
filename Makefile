@@ -40,7 +40,7 @@ GO                := go
 GO_MOD_ROOT       := go.opentelemetry.io/proto
 ALL_GO_MOD_DIRS := $(shell find . -type f -name 'go.mod' -exec dirname {} \; | sort)
 ALL_GO_SUB_MOD_DIRS := $(shell find . -mindepth 2 -type f -name 'go.mod' -exec dirname {} \; | sort)
-OTEL_GO_MOD_DIRS := $(filter-out $(TOOLS_MOD_DIR), $(ALL_GO_SUB_MOD_DIRS))
+OTEL_GO_MOD_DIRS := $(ALL_GO_SUB_MOD_DIRS)
 TIMEOUT = 60
 
 PROTOBUF_GEN_DIR  := opentelemetry-proto-gen
@@ -88,7 +88,7 @@ $(TOOLS)/multimod: PACKAGE=go.opentelemetry.io/build-tools/multimod
 tools: $(MULTIMOD)
 
 .PHONY: protobuf
-protobuf: protobuf-source gen-otlp-protobuf copy-otlp-protobuf gen-otlp-protobuf-slim copy-otlp-protobuf-slim
+protobuf: protobuf-source gen-otlp-protobuf copy-otlp-protobuf gen-otlp-protobuf-slim copy-otlp-protobuf-slim gen-profiles-development-version
 
 .PHONY: protobuf-source
 protobuf-source: $(SOURCE_PROTO_FILES)
@@ -161,6 +161,13 @@ copy-otlp-protobuf-slim:
 	@rsync -a $(PROTOBUF_TEMP_DIR)/go.opentelemetry.io/proto/slim/otlp/ ./$(OTLPSLIM_OUTPUT_DIR)
 	@git restore -- ':(glob)$(OTLPSLIM_OUTPUT_DIR)/**/go.mod' ':(glob)$(OTLPSLIM_OUTPUT_DIR)/**/go.sum'
 	cd ./$(OTLPSLIM_OUTPUT_DIR)	&& go mod tidy
+
+PROFILES_PROTO_FILE := $(CURDIR)/$(OTEL_PROTO_SUBMODULE)/opentelemetry/proto/profiles/v1development/profiles.proto
+PROFILES_VERSION_FILES := $(CURDIR)/$(OTLP_OUTPUT_DIR)/profiles/v1development/development_version.go $(CURDIR)/$(OTLPSLIM_OUTPUT_DIR)/profiles/v1development/development_version.go
+
+.PHONY: gen-profiles-development-version
+gen-profiles-development-version: $(PROFILES_PROTO_FILE)
+	cd $(TOOLS_MOD_DIR) && $(GO) run ./genprofilesversion -proto "$(PROFILES_PROTO_FILE)" $(PROFILES_VERSION_FILES)
 
 .PHONY: toolchain-check
 toolchain-check:
