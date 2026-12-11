@@ -7,8 +7,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -140,6 +142,28 @@ func TestAllProtoFilesHaveCompatibilityPairs(t *testing.T) {
 		if _, exists := sources[path]; !exists {
 			t.Errorf("compatibility file pair %q has no source proto", path)
 		}
+	}
+}
+
+func TestProfilesDevelopmentVersionMatchesProto(t *testing.T) {
+	const profilesProtoPath = "../../opentelemetry-proto/opentelemetry/proto/profiles/v1development/profiles.proto"
+	content, err := os.ReadFile(profilesProtoPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", profilesProtoPath, err)
+	}
+
+	re := regexp.MustCompile(`(?m)^// Current OTLP Profiles development version: ([1-9][0-9]*)\.$`)
+	matches := re.FindAllSubmatch(content, -1)
+	if len(matches) != 1 {
+		t.Fatalf("expected 1 development version comment in %s, found %d", profilesProtoPath, len(matches))
+	}
+	want := string(matches[0][1])
+
+	if got := otlpprofiles.DevelopmentVersion; got != want {
+		t.Errorf("canonical DevelopmentVersion = %q, want %q", got, want)
+	}
+	if got := slimprofiles.DevelopmentVersion; got != want {
+		t.Errorf("slim DevelopmentVersion = %q, want %q", got, want)
 	}
 }
 
